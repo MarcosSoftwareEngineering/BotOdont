@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demo Chatbot Odontológico</title>
+    <style>
+        :root {
+            --primary: #0ea5e9; /* Azul Odonto */
+            --primary-dark: #0284c7;
+            --bot-msg: #f1f5f9;
+            --user-msg: #0ea5e9;
+            --text-dark: #0f172a;
+            --text-light: #ffffff;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        
+        body {
+            background-color: #e2e8f0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        /* Mockup do Celular */
+        .phone-mockup {
+            width: 380px;
+            height: 680px;
+            background: #ffffff;
+            border-radius: 30px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 8px solid #0f172a;
+        }
+
+        /* Cabeçalho do Chat */
+        .chat-header {
+            background-color: var(--primary);
+            color: var(--text-light);
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .avatar {
+            width: 45px;
+            height: 45px;
+            background-color: #fff;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 24px;
+        }
+
+        .header-info h2 { font-size: 16px; font-weight: 600; }
+        .header-info p { font-size: 12px; opacity: 0.9; margin-top: 2px; }
+        .header-info p::before {
+            content: ''; display: inline-block; width: 8px; height: 8px;
+            background-color: #4ade80; border-radius: 50%; margin-right: 5px;
+        }
+
+        /* Área de Mensagens */
+        .chat-body {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            background-color: #f8fafc;
+        }
+
+        .msg {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            font-size: 14.5px;
+            line-height: 1.4;
+            animation: fadeIn 0.3s ease-in-out;
+            position: relative;
+        }
+
+        .msg.bot {
+            background-color: var(--bot-msg);
+            color: var(--text-dark);
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+        }
+
+        .msg.user {
+            background-color: var(--user-msg);
+            color: var(--text-light);
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+
+        /* Botões de Resposta Rápida */
+        .quick-replies {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 5px;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        .btn-reply {
+            background: #ffffff;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-reply:hover { background: var(--primary); color: white; }
+
+        /* Indicador de Digitação */
+        .typing-indicator {
+            display: flex;
+            gap: 4px;
+            padding: 15px 18px;
+            background-color: var(--bot-msg);
+            border-radius: 18px;
+            border-bottom-left-radius: 4px;
+            align-self: flex-start;
+            display: none;
+        }
+        .typing-indicator span {
+            width: 8px; height: 8px; background-color: #94a3b8; border-radius: 50%;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+        .typing-indicator span:nth-child(1) { animation-delay: -0.32s; }
+        .typing-indicator span:nth-child(2) { animation-delay: -0.16s; }
+
+        /* Área de Input */
+        .chat-footer {
+            padding: 15px;
+            background: #ffffff;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid #cbd5e1;
+            border-radius: 25px;
+            outline: none;
+            font-size: 14px;
+        }
+        
+        .chat-input:focus { border-color: var(--primary); }
+
+        .btn-send {
+            background: var(--primary);
+            color: white;
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: background 0.2s;
+        }
+        .btn-send:hover { background: var(--primary-dark); }
+        .btn-send svg { width: 20px; height: 20px; fill: currentColor; }
+
+        /* Animações */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="phone-mockup">
+        <div class="chat-header">
+            <div class="avatar">🦷</div>
+            <div class="header-info">
+                <h2>Assistente Odonto</h2>
+                <p>Online agora</p>
+            </div>
+        </div>
+
+        <div class="chat-body" id="chatBody">
+            <div class="typing-indicator" id="typing">
+                <span></span><span></span><span></span>
+            </div>
+        </div>
+
+        <div class="chat-footer">
+            <input type="text" id="userInput" class="chat-input" placeholder="Digite sua mensagem..." autocomplete="off">
+            <button class="btn-send" id="sendBtn" onclick="handleUserSend()">
+                <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const chatBody = document.getElementById('chatBody');
+        const userInput = document.getElementById('userInput');
+        const typingIndicator = document.getElementById('typing');
+        let step = 0;
+        let userData = {};
+
+        // Simulador de delay realista de digitação (como você usou no WPP Bot)
+        const delay = (ms) => new Promise(res => setTimeout(res, ms));
+
+        async function showTyping(duration) {
+            typingIndicator.style.display = 'flex';
+            chatBody.appendChild(typingIndicator); // Move para o final
+            chatBody.scrollTop = chatBody.scrollHeight;
+            await delay(duration);
+            typingIndicator.style.display = 'none';
+        }
+
+        function appendMessage(sender, text) {
+            const div = document.createElement('div');
+            div.className = `msg ${sender}`;
+            div.innerHTML = text;
+            chatBody.insertBefore(div, typingIndicator);
+            chatBody.scrollTop = chatBody.scrollHeight;
+        }
+
+        function showQuickReplies(options) {
+            const div = document.createElement('div');
+            div.className = 'quick-replies';
+            options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'btn-reply';
+                btn.innerText = opt;
+                btn.onclick = () => handleQuickReply(opt, div);
+                div.appendChild(btn);
+            });
+            chatBody.insertBefore(div, typingIndicator);
+            chatBody.scrollTop = chatBody.scrollHeight;
+        }
+
+        function handleQuickReply(text, container) {
+            container.remove(); // Remove botões após clique
+            processUserInput(text);
+        }
+
+        function handleUserSend() {
+            const text = userInput.value.trim();
+            if(!text) return;
+            userInput.value = '';
+            processUserInput(text);
+        }
+
+        userInput.addEventListener('keypress', function(e) {
+            if(e.key === 'Enter') handleUserSend();
+        });
+
+        // ==========================================
+        // MÁQUINA DE ESTADOS DO BOT (SCRIPT CRIATIVO)
+        // ==========================================
+        async function processUserInput(text) {
+            appendMessage('user', text);
+
+            if (step === 0) {
+                // Usuário digitou o nome
+                userData.nome = text;
+                await showTyping(1200);
+                appendMessage('bot', `Muito prazer, <strong>${userData.nome}</strong>! 😊<br>O que traz você à nossa clínica hoje? Selecione uma opção para agilizarmos:`);
+                showQuickReplies(['Avaliação / Check-up', 'Limpeza', 'Clareamento', 'Dor / Emergência']);
+                step++;
+            } 
+            else if (step === 1) {
+                // Usuário escolheu o serviço
+                userData.servico = text;
+                await showTyping(1500);
+                
+                if(text === 'Dor / Emergência') {
+                    appendMessage('bot', `Sinto muito que esteja com dor! Vamos priorizar você. Prefere vir hoje pela manhã ou tarde?`);
+                } else {
+                    appendMessage('bot', `Excelente escolha! Prevenir e cuidar do sorriso é fundamental. ✨<br>Para qual turno você prefere agendar sua <strong>${text}</strong>?`);
+                }
+                showQuickReplies(['Manhã', 'Tarde', 'Noite']);
+                step++;
+            }
+            else if (step === 2) {
+                // Usuário escolheu o turno
+                userData.turno = text;
+                await showTyping(1000);
+                appendMessage('bot', `Perfeito! Para finalizarmos e a recepção confirmar seu horário, por favor, <strong>digite seu número de WhatsApp com DDD</strong> (ex: 71988889999).`);
+                step++;
+            }
+            else if (step === 3) {
+                // Usuário digitou o telefone (fim do fluxo)
+                userData.telefone = text;
+                await showTyping(1800);
+                appendMessage('bot', `Tudo certo, ${userData.nome}! 🎉<br><br>Sua pré-reserva para <strong>${userData.servico}</strong> no período da <strong>${userData.turno}</strong> foi registrada.<br><br>Nossa secretária vai te chamar no número <em>${userData.telefone}</em> em poucos minutos para confirmar o horário exato. Até logo! 🦷💙`);
+                userInput.disabled = true;
+                userInput.placeholder = "Atendimento finalizado.";
+            }
+        }
+
+        // Inicia o chat ao carregar a página
+        window.onload = async () => {
+            await showTyping(1500);
+            appendMessage('bot', 'Olá! Sou a assistente virtual da clínica. Sorrisos lindos começam por aqui! 😁<br><br>Para começarmos o seu agendamento, <strong>como posso te chamar?</strong>');
+        };
+    </script>
+</body>
+</html>
